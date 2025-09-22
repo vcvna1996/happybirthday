@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chúc Mừng Sinh Nhật</title>
+    <style>
+      @media screen and (max-width: 600px) {
+        .message.large {
+          font-size: 10em;
+        }
+
+        .message.smooth {
+          font-size: 5em;
+        }
+
+        .message.fly-left,
+        .message.fly-right {
+          font-size: 5em;
+        }
+
+        .animated-heart {
+          font-size: 16px;
+        }
+      }
+      body.transitioning {
+        animation: bgShift 5s ease-in-out forwards;
+      }
+
+      @keyframes bgShift {
+        0% {
+          background: black;
+        }
+        25% {
+          background: #1a1a2e;
+        }
+        50% {
+          background: #16213e;
+        }
+        75% {
+          background: #0f3460;
+        }
+        100% {
+          background: black;
+        }
+      }
+
+      .message.glow {
+        text-shadow: 0 0 20px hotpink, 0 0 40px deeppink, 0 0 60px pink;
+      }
+
+      @keyframes flyFromLeft {
+        0% {
+          opacity: 0;
+          transform: translate(-150%, -50%) scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+
+      @keyframes flyFromRight {
+        0% {
+          opacity: 0;
+          transform: translate(150%, -50%) scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+
+      .message.fly-left {
+        animation: flyFromLeft 5s ease-in-out forwards;
+      }
+
+      .message.fly-right {
+        animation: flyFromRight 5s ease-in-out forwards;
+      }
+      body {
+        margin: 0;
+        background: black;
+        overflow: hidden;
+        color: pink;
+        font-family: monospace;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      .animated-heart {
+        position: absolute;
+        bottom: -50px;
+        font-size: 24px;
+        color: hotpink;
+        animation: floatUp 4s linear forwards;
+        opacity: 0.8;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.8;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100vh) scale(1.5);
+          opacity: 0;
+        }
+      }
+      .message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: hotpink;
+        white-space: nowrap;
+        display: none;
+      }
+
+      /* Đếm ngược: to hơn, hiệu ứng nhanh */
+      .message.large {
+        font-size: 50em;
+        animation: fadeOut 1s ease-in-out forwards;
+      }
+
+      /* Lời chúc: nhỏ hơn, hiệu ứng chậm hơn */
+      .message.smooth {
+        font-size: 30em;
+        animation: smoothFade 3s ease-in-out forwards;
+      }
+
+      @keyframes fadeOut {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.8);
+        }
+        20% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.05);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+      .message.smooth {
+        animation: smoothFade 3s ease-in-out forwards;
+      }
+
+      @keyframes fadeOutLong {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.3);
+        }
+      }
+
+      .message.smooth {
+        font-size: 10em;
+        animation: smoothFade 3s ease-in-out forwards;
+      }
+      @keyframes smoothFade {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.8);
+        }
+        20% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.05);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+        
+      }
+      #center-heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 30em;
+  color: hotpink;
+  animation: blinkHeart 1s infinite;
+  display: none;
+  z-index: 1000;
+}
+
+@keyframes blinkHeart {
+  0% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 0.5; transform: scale(1); }
+}
+      
+    </style>
+  </head>
+  <body>
+    <audio id="birthday-audio" autoplay loop>
+      <source src="happybirthday.mp3" type="audio/mpeg" />
+    </audio>
+    <div id="heart-container"></div>
+    <canvas id="matrix"></canvas>
+
+    <div class="message" id="msg1">3</div>
+    <div class="message" id="msg2">2</div>
+    <div class="message" id="msg3">1</div>
+    <div class="message" id="msg4">HAPPY BIRTHDAY🎉</div>
+    <div class="message" id="msg5">Chúc em luôn vui vẻ😊</div>
+    <div class="message" id="msg6">Thành công trong mọi việc💼</div>
+    <div class="message" id="msg7">Luôn khỏe mạnh💪</div>
+    <div class="message" id="msg8">Gặp nhiều may mắn🍀</div>
+    <div class="message" id="msg9">Yêu đời và yêu người💖</div>
+    <div class="message" id="msg10">Hôm nay là của em!🎂</div>
+    <div id="center-heart">❤️</div>
+      id="fireworks-container"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 999;
+      "
+    ></>
+    <script src="https://cdn.jsdelivr.net/npm/fireworks-js@2/dist/index.umd.min.js"></script>
+
+    <script>
+      const bgColors = {
+        msg4: "#ff4d4d", // đỏ rực rỡ cho HAPPY BIRTHDAY
+        msg5: "#ffcc00", // vàng tươi cho niềm vui
+        msg6: "#00cc99", // xanh ngọc cho thành công
+        msg7: "#3399ff", // xanh dương cho sức khỏe
+        msg8: "#66ff66", // xanh lá cho may mắn
+        msg9: "#ff99cc", // hồng cho tình yêu
+        msg10: "#cc66ff", // tím cho sự đặc biệt
+      };
+      window.addEventListener("click", () => {
+        const audio = document.getElementById("birthday-audio");
+        audio.play();
+      });
+      for (let i = 1; i <= 10; i++) {
+        let delay;
+
+        if (i <= 3) {
+          delay = i * 1000; // đếm ngược: mỗi đoạn cách nhau 1 giây
+        } else {
+          delay = 4000 + (i - 4) * 3000; // lời chúc: mỗi đoạn cách nhau 5 giây
+        }
+        setTimeout(() => {
+          document.body.style.background = "black";
+        }, 5000);
+        setTimeout(() => {
+          document.body.style.background = bgColors[`msg${i}`] || "black";
+          const msg = document.getElementById(`msg${i}`);
+          msg.style.display = "block";
+
+          if (i <= 3) {
+            msg.classList.add("large");
+            setTimeout(() => {
+              msg.style.display = "none";
+            }, 1000);
+          } else {
+            const direction = i % 2 === 0 ? "fly-left" : "fly-right";
+            msg.classList.add("smooth", "glow", direction);
+
+            document.body.classList.add("transitioning");
+            setTimeout(() => {
+              document.body.classList.remove("transitioning");
+            }, 5000);
+          }
+          if (i === 10) {
+  setTimeout(() => {
+    document.getElementById("center-heart").style.display = "block";
+  }, 5000); // xuất hiện sau khi msg10 kết thúc
+}
+        }, delay);
+      }
+
+      // Tạo trái tim bay lên
+      function createHeart() {
+        const heart = document.createElement("div");
+        heart.classList.add("animated-heart");
+        heart.textContent = "❤️";
+
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.fontSize = Math.random() * 20 + 20 + "px";
+
+        document.getElementById("heart-container").appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 4000);
+      }
+
+      setInterval(createHeart, 300);
+
+      // Hiệu ứng chữ ma trận
+      const canvas = document.getElementById("matrix");
+      const ctx = canvas.getContext("2d");
+
+      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth;
+
+      const letters = "HAPPYBIRTHDAY";
+      const fontSize = 14;
+      const columns = canvas.width / fontSize;
+      const drops = Array(Math.floor(columns)).fill(1);
+
+      function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "pink";
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = letters[Math.floor(Math.random() * letters.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      setInterval(drawMatrix, 50);
+      setTimeout(() => {
+        const container = document.getElementById("fireworks-container");
+
+        const fireworks = new window.Fireworks(container, {
+          autoresize: true,
+          opacity: 0.5,
+          acceleration: 1.05,
+          friction: 0.95,
+          gravity: 1.5,
+          particles: 100,
+          trace: 3,
+          explosion: 5,
+          boundaries: {
+            x: 50,
+            y: 50,
+            width: window.innerWidth - 100,
+            height: window.innerHeight - 100,
+          },
+          sound: {
+            enabled: true,
+            files: ["https://fireworks.js.org/sounds/explosion0.mp3"],
+            volume: { min: 4, max: 8 },
+          },
+        });
+
+        fireworks.start();
+
+        setTimeout(() => {
+          fireworks.stop();
+        }, 5000);
+      }, 21000);
+    </script>
+  </body>
+</html>
